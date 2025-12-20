@@ -1,9 +1,12 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using project.Data;
+using project.DTOs;
 using project.MODELS;
+using project.Controllers;
+
 using System.Linq;
 using System.Threading.Tasks;
+using project.Data;
 
 namespace project.Controllers
 {
@@ -50,7 +53,8 @@ namespace project.Controllers
             return Ok(todo);
         }
 
-        [HttpPut("Update/{id}")]
+    
+        [HttpPut("async/{id}")]
         public async Task<IActionResult> UpdateTask(int id, To_Do updatedTodo)
         {
             if (id != updatedTodo.ID)
@@ -80,6 +84,21 @@ namespace project.Controllers
             {
                 return StatusCode(500, "Error updating the task. Please try again.");
             }
+
         }
+
+        [HttpPatch("{id}")]
+        public async Task<IActionResult> UpdateProgressOnly(int id, [FromBody] UpdateProgressDto dto)
+        {
+            var todo = await _context.To_dos.FindAsync(id);
+            if (todo == null)
+                return NotFound("ToDo not found");
+
+            todo.progress = Enum.Parse<TO_Do_Statues>(dto.progress, true);
+            await _context.SaveChangesAsync();
+
+            return Ok(todo);
+        }
+
     }
 }
